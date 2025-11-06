@@ -10,7 +10,6 @@ import {
   TrendingUp,
   AlertCircle,
   Plus,
-  Edit,
   Eye,
 } from "lucide-react";
 import ProductDetailsDialog from "@/components/ProductDialogDetails";
@@ -343,12 +342,12 @@ export default function AdminDashboard() {
                         )}
                       </div>
                     </div>
-                    <div className="text-right space-y-1">
+                    <div className="text-right space-y-2">
                       <p className="text-xs text-gray-600">SKU: {product.sku}</p>
                       <p className="text-xs text-gray-500">
                         {new Date(product.created_at).toLocaleDateString("id-ID")}
                       </p>
-                      <div className="flex gap-2 mt-2">
+                      <div className="flex items-center justify-end">
                         <Button
                           variant="outline"
                           size="sm"
@@ -356,11 +355,6 @@ export default function AdminDashboard() {
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Link to={`/admin/products/${product.id}/edit`}>
-                          <Button variant="outline" size="sm">
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                        </Link>
                       </div>
                     </div>
                   </div>

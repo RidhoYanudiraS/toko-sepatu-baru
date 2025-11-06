@@ -1,14 +1,49 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { motion, type Variants } from "framer-motion";
 import { supabase, type Product } from "../lib/supabase";
 import ProductCard from "../components/ProductCard";
 import { Button } from "../components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, } from "../components/ui/accordion"
 import { ArrowRight, Truck, Shield, Headphones, Target, Compass } from "lucide-react";
 
+// Animation variants
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 60 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { 
+      duration: 0.6, 
+      ease: [0.22, 1, 0.36, 1] as const
+    }
+  }
+};
+
+const staggerContainer: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.2
+    }
+  }
+};
+
+const scaleIn: Variants = {
+  hidden: { opacity: 0, scale: 0.8 },
+  visible: { 
+    opacity: 1, 
+    scale: 1,
+    transition: { 
+      duration: 0.5, 
+      ease: [0.22, 1, 0.36, 1] as const
+    }
+  }
+};
+
 export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  // const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,7 +52,6 @@ export default function HomePage() {
 
   const fetchData = async () => {
     try {
-      // Fetch featured products
       const { data: products } = await supabase
         .from("products")
         .select("*")
@@ -25,15 +59,7 @@ export default function HomePage() {
         .eq("is_active", true)
         .limit(6);
 
-      // Fetch categories
-      // const { data: categoriesData } = await supabase
-      //   .from("categories")
-      //   .select("*")
-      //   .eq("is_active", true)
-      //   .limit(4);
-
       setFeaturedProducts(products || []);
-      // setCategories(categoriesData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -44,7 +70,11 @@ export default function HomePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+        <motion.div 
+          className="rounded-full h-32 w-32 border-b-2 border-gray-900"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+        />
       </div>
     );
   }
@@ -60,80 +90,123 @@ export default function HomePage() {
           backgroundPosition: 'center' 
         }}
       >
-        {/* Dark overlay with gradient */}
         <div className="absolute inset-0 bg-gradient-to-r from-gray-900/95 via-gray-800/90 to-gray-900/95"></div>
         
-        {/* Animated overlay dots pattern */}
-        <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-          backgroundSize: '30px 30px'
-        }}></div>
+        <motion.div 
+          className="absolute inset-0 opacity-10"
+          animate={{ 
+            backgroundPosition: ['0% 0%', '100% 100%'],
+          }}
+          transition={{ duration: 20, repeat: Infinity, repeatType: "reverse" }}
+          style={{
+            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+            backgroundSize: '30px 30px'
+          }}
+        />
 
-        {/* Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 drop-shadow-lg">
-              Buat Sepatu Impianmu dengan <span className="block mt-2 md:mt-0 text-yellow-500">ELITESTEP</span> 
-            </h1>
-            <p className="text-lg md:text-xl mb-8 text-gray-200 max-w-2xl mx-auto drop-shadow-md">
-              Temukan sepatu impianmu dengan koleksi terbaik dari ELITESTEP
-            </p>
-            <Button
-              size="lg"
-              className="bg-white text-gray-900 hover:bg-gray-100 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all"
+          <motion.div 
+            className="text-center"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.h1 
+              className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 drop-shadow-lg"
+              variants={fadeInUp}
             >
-              Jelajahi Koleksi
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </div>
+              Buat Sepatu Impianmu dengan <span className="block mt-2 md:mt-0 text-yellow-500">ELITESTEP</span> 
+            </motion.h1>
+            <motion.p 
+              className="text-lg md:text-xl mb-8 text-gray-200 max-w-2xl mx-auto drop-shadow-md"
+              variants={fadeInUp}
+            >
+              Temukan sepatu impianmu dengan koleksi terbaik dari ELITESTEP
+            </motion.p>
+            <motion.div variants={fadeInUp}>
+              <Button
+                size="lg"
+                className="bg-white text-gray-900 hover:bg-gray-100 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all"
+              >
+                Jelajahi Koleksi
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Features Section */}
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={staggerContainer}
+          >
+            <motion.div className="text-center" variants={scaleIn}>
+              <motion.div 
+                className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
                 <Truck className="h-8 w-8 text-blue-600" />
-              </div>
+              </motion.div>
               <h3 className="text-lg font-semibold mb-2">
                 Gratis Ongkir
               </h3>
               <p className="text-gray-600">
                 Pengiriman gratis untuk semua pesanan di Indonesia
               </p>
-            </div>
-            <div className="text-center">
-              <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+            </motion.div>
+            
+            <motion.div className="text-center" variants={scaleIn}>
+              <motion.div 
+                className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
                 <Shield className="h-8 w-8 text-green-600" />
-              </div>
+              </motion.div>
               <h3 className="text-lg font-semibold mb-2">
                 Produk Original
               </h3>
               <p className="text-gray-600">
                 Jaminan produk 100% original dan berkualitas
               </p>
-            </div>
-            <div className="text-center">
-              <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+            </motion.div>
+            
+            <motion.div className="text-center" variants={scaleIn}>
+              <motion.div 
+                className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
                 <Headphones className="h-8 w-8 text-purple-600" />
-              </div>
+              </motion.div>
               <h3 className="text-lg font-semibold mb-2">
                 Layanan 24/7
               </h3>
               <p className="text-gray-600">
                 Tim support kami siap membantu Anda kapan saja
               </p>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Featured Products Section */}
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <motion.div 
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
               Featured Products
             </h2>
@@ -141,35 +214,75 @@ export default function HomePage() {
               Temukan sepatu pilihan terbaik dari koleksi kami yang
               direkomendasikan khusus untuk Anda.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <motion.div 
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
+          >
+            {featuredProducts.map((product, index) => (
+              <motion.div
+                key={product.id}
+                variants={fadeInUp}
+                custom={index}
+              >
+                <ProductCard product={product} />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
-          <div className="text-center mt-12">
+          <motion.div 
+            className="text-center mt-12"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.5 }}
+          >
             <Link to="/products">
               <Button size="lg" variant="outline">
                 View All Products
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* About Us Section - IMPROVED */}
+      {/* About Us Section */}
       <section className="py-20 bg-gradient-to-br from-gray-50 to-gray-100 relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute top-0 right-0 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <motion.div 
+          className="absolute top-0 right-0 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30"
+          animate={{ 
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3]
+          }}
+          transition={{ duration: 8, repeat: Infinity }}
+        />
+        <motion.div 
+          className="absolute bottom-0 left-0 w-72 h-72 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30"
+          animate={{ 
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3]
+          }}
+          transition={{ duration: 8, repeat: Infinity, delay: 1 }}
+        />
 
         <div className="max-w-6xl mx-auto px-4 relative">
-          {/* Logo Section */}
-          <div className="text-center mb-16">
-            <div className="inline-flex flex-col items-center gap-4 mb-6">
+          <motion.div 
+            className="text-center mb-16"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <motion.div 
+              className="inline-flex flex-col items-center gap-4 mb-6"
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
               <img
                 src="https://res.cloudinary.com/dc32zhlzl/image/upload/v1759807742/ChatGPT_Image_Oct_2_2025_01_49_43_PM_vceumk.png"
                 alt="Elitestep Logo"
@@ -182,7 +295,7 @@ export default function HomePage() {
                 </p>
                 <div className="h-px w-12 bg-gradient-to-l from-transparent to-gray-400"></div>
               </div>
-            </div>
+            </motion.div>
 
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
               About Us
@@ -192,17 +305,30 @@ export default function HomePage() {
               Kami menyediakan berbagai pilihan sepatu lokal sampai interlokal dengan
               kualitas pilihan biar kamu selalu tampil percaya diri.
             </p>
-          </div>
+          </motion.div>
 
-          {/* Vision & Mission Cards */}
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Vision Card */}
-            <div className="group">
-              <div className="relative bg-white rounded-2xl p-8 shadow-xl border border-gray-100 transform transition-all group-hover:-translate-y-1">
+          <motion.div 
+            className="grid md:grid-cols-2 gap-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={staggerContainer}
+          >
+            <motion.div 
+              className="group"
+              variants={fadeInUp}
+              whileHover={{ y: -8 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <div className="relative bg-white rounded-2xl p-8 shadow-xl border border-gray-100">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="bg-blue-100 p-3 rounded-xl shadow-sm">
+                  <motion.div 
+                    className="bg-blue-100 p-3 rounded-xl shadow-sm"
+                    whileHover={{ rotate: 360 }}
+                    transition={{ duration: 0.6 }}
+                  >
                     <Target className="h-8 w-8 text-blue-600" />
-                  </div>
+                  </motion.div>
                   <h3 className="text-2xl font-bold text-gray-900">Visi</h3>
                 </div>
                 <p className="text-gray-600 leading-relaxed">
@@ -212,15 +338,23 @@ export default function HomePage() {
                 </p>
                 <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -z-10 transform translate-x-8 -translate-y-8 opacity-50"></div>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Mission Card */}
-            <div className="group relative">
-              <div className="relative bg-white rounded-2xl p-8 shadow-xl border border-gray-100 transform transition-all group-hover:-translate-y-1">
+            <motion.div 
+              className="group"
+              variants={fadeInUp}
+              whileHover={{ y: -8 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <div className="relative bg-white rounded-2xl p-8 shadow-xl border border-gray-100">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="bg-purple-100  p-3 rounded-xl shadow-sm">
+                  <motion.div 
+                    className="bg-purple-100 p-3 rounded-xl shadow-sm"
+                    whileHover={{ rotate: 360 }}
+                    transition={{ duration: 0.6 }}
+                  >
                     <Compass className="h-8 w-8 text-purple-600" />
-                  </div>
+                  </motion.div>
                   <h3 className="text-2xl font-bold text-gray-900">Misi</h3>
                 </div>
                 <p className="text-gray-600 leading-relaxed">
@@ -230,15 +364,21 @@ export default function HomePage() {
                 </p>
                 <div className="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-full -z-10 transform translate-x-8 -translate-y-8 opacity-50"></div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
-      {/* FAQ Section - IMPROVED */}
+      {/* FAQ Section */}
       <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <motion.div 
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
             <div className="inline-block mb-4">
               <span className="bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold px-4 py-2 rounded-full">
                 FAQ
@@ -250,9 +390,15 @@ export default function HomePage() {
             <p className="text-lg text-gray-600">
               Punya pertanyaan? Kami siap bantu!
             </p>
-          </div>
+          </motion.div>
 
-          <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+          <motion.div 
+            className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
             <Accordion
               type="single"
               collapsible
@@ -315,31 +461,56 @@ export default function HomePage() {
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gray-900 text-white">
+      <motion.section 
+        className="py-16 bg-gray-900 text-white"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8 }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold mb-4">
+          <motion.h2 
+            className="text-3xl font-bold mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+          >
             Siap untuk melangkah dengan gaya?
-          </h2>
-          <p className="text-xl text-gray-300 mb-8">
+          </motion.h2>
+          <motion.p 
+            className="text-xl text-gray-300 mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+          >
             Jelajahi koleksi sepatu kami yang keren dan temukan pasangan sempurna
             untuk setiap langkahmu.
-          </p>
-          <Link to="/products">
-            <Button
-              size="lg"
-              className="bg-white text-gray-900 hover:bg-gray-100"
-            >
-              Mulai Belanja
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.4 }}
+          >
+            <Link to="/products">
+              <Button
+                size="lg"
+                className="bg-white text-gray-900 hover:bg-gray-100"
+              >
+                Mulai Belanja
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }

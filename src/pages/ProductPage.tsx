@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { motion, type Variants } from "framer-motion";
 import { supabase, type Product, type Category } from "../lib/supabase";
 import ProductCard from "../components/ProductCard";
 import { Button } from "../components/ui/button";
@@ -13,6 +14,35 @@ import {
 } from "../components/ui/select";
 import { Badge } from "../components/ui/badge";
 import { Search, X } from "lucide-react";
+
+// Animation variants
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.4 }
+  }
+};
+
+const staggerContainer: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const scaleIn: Variants = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: { 
+    opacity: 1, 
+    scale: 1,
+    transition: { duration: 0.3 }
+  }
+};
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -67,7 +97,6 @@ export default function ProductsPage() {
         );
       }
 
-      // Sorting logic remains the same
       switch (sortBy) {
         case "price_asc":
           query = query.order("price", { ascending: true });
@@ -111,13 +140,21 @@ export default function ProductsPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
+        <motion.div 
+          className="mb-8"
+          initial="hidden"
+          animate="visible"
+          variants={fadeInUp}
+        >
           <h1 className="text-3xl font-bold text-gray-900 mb-4">
             All Products
           </h1>
 
           {/* Search and Filters */}
-          <div className="bg-white p-6 rounded-lg shadow-sm mb-6">
+          <motion.div 
+            className="bg-white p-6 rounded-lg shadow-sm mb-6"
+            variants={scaleIn}
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {/* Search */}
               <div className="relative">
@@ -177,62 +214,100 @@ export default function ProductsPage() {
 
               {/* Clear Filters */}
               {activeFiltersCount > 0 && (
-                <Button variant="outline" onClick={clearFilters}>
-                  <X className="mr-2 h-4 w-4" />
-                  Clear ({activeFiltersCount})
-                </Button>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                >
+                  <Button variant="outline" onClick={clearFilters}>
+                    <X className="mr-2 h-4 w-4" />
+                    Clear ({activeFiltersCount})
+                  </Button>
+                </motion.div>
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* Active Filters */}
           {activeFiltersCount > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
+            <motion.div 
+              className="flex flex-wrap gap-2 mb-6"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
               {searchTerm && (
-                <Badge variant="secondary">
-                  Search: "{searchTerm}"
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="ml-2 hover:text-red-600"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                >
+                  <Badge variant="secondary">
+                    Search: "{searchTerm}"
+                    <button
+                      onClick={() => setSearchTerm("")}
+                      className="ml-2 hover:text-red-600"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                </motion.div>
               )}
               {selectedCategory && selectedCategory !== "all" && (
-                <Badge variant="secondary">
-                  Category:{" "}
-                  {categories.find((c) => c.id === selectedCategory)?.name}
-                  <button
-                    onClick={() => setSelectedCategory("all")}
-                    className="ml-2 hover:text-red-600"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                >
+                  <Badge variant="secondary">
+                    Category:{" "}
+                    {categories.find((c) => c.id === selectedCategory)?.name}
+                    <button
+                      onClick={() => setSelectedCategory("all")}
+                      className="ml-2 hover:text-red-600"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                </motion.div>
               )}
               {selectedGender && selectedGender !== "all" && (
-                <Badge variant="secondary" className="capitalize">
-                  Gender: {selectedGender}
-                  <button
-                    onClick={() => setSelectedGender("all")}
-                    className="ml-2 hover:text-red-600"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                >
+                  <Badge variant="secondary" className="capitalize">
+                    Gender: {selectedGender}
+                    <button
+                      onClick={() => setSelectedGender("all")}
+                      className="ml-2 hover:text-red-600"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
 
         {/* Products Grid */}
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+            <motion.div 
+              className="rounded-full h-32 w-32 border-b-2 border-gray-900"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+            />
           </div>
         ) : products.length === 0 ? (
-          <div className="text-center py-16">
+          <motion.div 
+            className="text-center py-16"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
               No products found
             </h2>
@@ -240,24 +315,42 @@ export default function ProductsPage() {
               Try adjusting your search or filters
             </p>
             <Button onClick={clearFilters}>Clear all filters</Button>
-          </div>
+          </motion.div>
         ) : (
           <>
-            <div className="flex justify-between items-center mb-6">
+            <motion.div 
+              className="flex justify-between items-center mb-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4 }}
+            >
               <p className="text-gray-600">
                 Showing {products.length} product
                 {products.length !== 1 ? "s" : ""}
               </p>
-            </div>
+            </motion.div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+            <motion.div 
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+              initial="hidden"
+              animate="visible"
+              variants={staggerContainer}
+            >
+              {products.map((product, index) => (
+                <motion.div
+                  key={product.id}
+                  variants={fadeInUp}
+                  custom={index}
+                  whileHover={{ y: -8 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
+                  <ProductCard product={product} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </>
         )}
       </div>
     </div>
   );
-}
+};

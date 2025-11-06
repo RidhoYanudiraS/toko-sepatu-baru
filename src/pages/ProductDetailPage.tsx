@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { motion, type Variants } from "framer-motion";
 import { supabase, type Product, type ProductSize, type ProductColor } from "../lib/supabase";
 import { useCart } from "../hooks/use-cart";
 import { Button } from "../components/ui/button";
@@ -15,6 +16,44 @@ import { Input } from "../components/ui/input";
 import { ShoppingCart, Share2, ChevronLeft } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
 import ProductCarousel from "../components/ProductCarousel";
+
+// Animation variants
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }
+  }
+};
+
+const fadeInLeft: Variants = {
+  hidden: { opacity: 0, x: -30 },
+  visible: { 
+    opacity: 1, 
+    x: 0,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }
+  }
+};
+
+const fadeInRight: Variants = {
+  hidden: { opacity: 0, x: 30 },
+  visible: { 
+    opacity: 1, 
+    x: 0,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }
+  }
+};
+
+const staggerContainer: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +79,6 @@ export default function ProductDetailPage() {
 
   const fetchProduct = async () => {
     try {
-      // Fetch product
       const { data: productData, error: productError } = await supabase
         .from("products")
         .select("*")
@@ -50,7 +88,6 @@ export default function ProductDetailPage() {
 
       if (productError) throw productError;
 
-      // Fetch colors
       const { data: colorsData, error: colorsError } = await supabase
         .from("product_colors")
         .select("*")
@@ -60,7 +97,6 @@ export default function ProductDetailPage() {
 
       if (colorsError) throw colorsError;
 
-      // Fetch sizes
       const { data: sizesData, error: sizesError } = await supabase
         .from("product_sizes")
         .select("*")
@@ -74,7 +110,6 @@ export default function ProductDetailPage() {
       setColors(colorsData || []);
       setSizes(sizesData || []);
 
-      // Set default color (first one or marked as default)
       if (colorsData && colorsData.length > 0) {
         const defaultColor = colorsData.find(c => c.is_default) || colorsData[0];
         setSelectedColor(defaultColor);
@@ -139,7 +174,6 @@ export default function ProductDetailPage() {
       return;
     }
 
-    // Check if item already in cart
     const currentQuantityInCart = getItemQuantity(product.id, selectedSize);
     const totalQuantityAfterAdd = currentQuantityInCart + quantity;
 
@@ -165,7 +199,6 @@ export default function ProductDetailPage() {
         description: `${product.name} ${selectedColor ? `(${selectedColor.color_name})` : ''} (Size ${selectedSize}) has been added to your cart.`,
       });
 
-      // Reset quantity to 1 after successful add
       setQuantity(1);
       setSelectedSize("");
     } catch (error) {
@@ -178,7 +211,6 @@ export default function ProductDetailPage() {
     }
   };
 
-  // Share Product via Whatsapp
   const handleShareProduct = () => {
     if (!product) return;
     const url = `https://wa.me/?text=${encodeURIComponent(
@@ -200,14 +232,22 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+        <motion.div 
+          className="rounded-full h-32 w-32 border-b-2 border-gray-900"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+        />
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <motion.div 
+        className="min-h-screen flex items-center justify-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+      >
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
             Product not found
@@ -216,7 +256,7 @@ export default function ProductDetailPage() {
             Back to Products
           </Button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -226,41 +266,76 @@ export default function ProductDetailPage() {
     )
     : 0;
 
-  // Current display image (from selected color or product default)
   const currentImage = selectedColor?.image_url || product.image_url;
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6 text-lg">
-          <ChevronLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6 text-lg">
+            <ChevronLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+        </motion.div>
 
-        <div className="bg-white rounded-sm overflow-hidden mb-12">
+        <motion.div 
+          className="bg-white rounded-sm overflow-hidden mb-12"
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer}
+        >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Product Image */}
-            <div className="relative">
-              <img
+            <motion.div 
+              className="relative"
+              variants={fadeInLeft}
+            >
+              <motion.img
+                key={currentImage}
                 src={currentImage || "/placeholder.svg?height=600&width=600"}
                 alt={`${product.name} ${selectedColor ? `- ${selectedColor.color_name}` : ''}`}
                 className="w-full h-96 lg:h-full object-cover"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4 }}
               />
               {product.is_featured && (
-                <Badge className="absolute top-4 left-4 bg-blue-500">
-                  Featured
-                </Badge>
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <Badge className="absolute top-4 left-4 bg-blue-500">
+                    Featured
+                  </Badge>
+                </motion.div>
               )}
               {discountPercentage > 0 && (
-                <Badge className="absolute top-4 right-4 bg-red-500">
-                  -{discountPercentage}%
-                </Badge>
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <Badge className="absolute top-4 right-4 bg-red-500">
+                    -{discountPercentage}%
+                  </Badge>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
 
             {/* Product Info */}
-            <div className="p-8">
-              <div className="mb-6">
+            <motion.div 
+              className="p-8"
+              variants={fadeInRight}
+            >
+              <motion.div 
+                className="mb-6"
+                variants={fadeInUp}
+              >
                 <h1 className="text-3xl font-bold text-gray-900 mb-2">
                   {product.name}
                 </h1>
@@ -286,10 +361,13 @@ export default function ProductDetailPage() {
                 {product.description && (
                   <p className="text-gray-700 mb-6">{product.description}</p>
                 )}
-              </div>
+              </motion.div>
 
               {/* Product Details */}
-              <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
+              <motion.div 
+                className="grid grid-cols-2 gap-4 mb-6 text-sm"
+                variants={fadeInUp}
+              >
                 <div>
                   <span className="font-semibold text-gray-900">SKU:</span>
                   <span className="ml-2 text-gray-600">{product.sku}</span>
@@ -312,38 +390,49 @@ export default function ProductDetailPage() {
                     </span>
                   </div>
                 )}
-              </div>
+              </motion.div>
 
               {/* Color Selection */}
               {colors.length > 0 && (
-                <div className="mb-6">
+                <motion.div 
+                  className="mb-6"
+                  variants={fadeInUp}
+                >
                   <label className="block text-sm font-semibold text-gray-900 mb-3">
                     Color: {selectedColor && <span className="font-normal text-gray-600">{selectedColor.color_name}</span>}
                   </label>
                   <div className="flex flex-wrap gap-3">
                     {colors.map((color) => (
-                      <Button
+                      <motion.div
                         key={color.id}
-                        onClick={() => setSelectedColor(color)}
-                        title={color.color_name}
-                        variant="outline"
-                        size="icon"
-                        className={`w-8 h-8 rounded-full p-0 border-2 transition-all ${selectedColor?.id === color.id
-                            ? "ring-2 ring-blue-500 ring-offset-2 scale-110"
-                            : "hover:scale-105"
-                          }`}
-                        style={{
-                          backgroundColor: color.color_hex || '#cccccc',
-                          borderColor: selectedColor?.id === color.id ? '#3b82f6' : '#d1d5db'
-                        }}
-                      />
+                        whileHover={{ scale: 1.15 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <Button
+                          onClick={() => setSelectedColor(color)}
+                          title={color.color_name}
+                          variant="outline"
+                          size="icon"
+                          className={`w-8 h-8 rounded-full p-0 border-2 transition-all ${selectedColor?.id === color.id
+                              ? "ring-2 ring-blue-500 ring-offset-2 scale-110"
+                              : ""
+                            }`}
+                          style={{
+                            backgroundColor: color.color_hex || '#cccccc',
+                            borderColor: selectedColor?.id === color.id ? '#3b82f6' : '#d1d5db'
+                          }}
+                        />
+                      </motion.div>
                     ))}
                   </div>
-                </div>
+                </motion.div>
               )}
 
               {/* Size Selection */}
-              <div className="mb-6">
+              <motion.div 
+                className="mb-6"
+                variants={fadeInUp}
+              >
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Size
                 </label>
@@ -359,10 +448,13 @@ export default function ProductDetailPage() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </motion.div>
 
               {/* Quantity */}
-              <div className="mb-6">
+              <motion.div 
+                className="mb-6"
+                variants={fadeInUp}
+              >
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Quantity
                 </label>
@@ -376,36 +468,62 @@ export default function ProductDetailPage() {
                   }
                   className="w-24"
                 />
-              </div>
+              </motion.div>
 
               {/* Action Buttons */}
-              <div className="flex gap-4 mb-6">
-                <Button
-                  onClick={handleAddToCart}
+              <motion.div 
+                className="flex gap-4 mb-6"
+                variants={fadeInUp}
+              >
+                <motion.div 
                   className="flex-1"
-                  disabled={sizes.length === 0}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  <ShoppingCart className="mr-2 h-4 w-4" />
-                  Add to Cart
-                </Button>
-                <Button variant="outline" size="icon" onClick={handleShareProduct}>
-                  <Share2 className="h-4 w-4" />
-                </Button>
-              </div>
+                  <Button
+                    onClick={handleAddToCart}
+                    className="w-full"
+                    disabled={sizes.length === 0}
+                  >
+                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    Add to Cart
+                  </Button>
+                </motion.div>
+                <motion.div
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <Button variant="outline" size="icon" onClick={handleShareProduct}>
+                    <Share2 className="h-4 w-4" />
+                  </Button>
+                </motion.div>
+              </motion.div>
 
               {sizes.length === 0 && (
-                <p className="text-red-600 text-sm">Out of stock</p>
+                <motion.p 
+                  className="text-red-600 text-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  Out of stock
+                </motion.p>
               )}
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Related Products Carousel */}
         {product.category_id && (
-          <ProductCarousel
-            currentProductId={product.id}
-            categoryId={product.category_id}
-          />
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+          >
+            <ProductCarousel
+              currentProductId={product.id}
+              categoryId={product.category_id}
+            />
+          </motion.div>
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { ShoppingCart, Heart, Menu, X } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -14,11 +14,13 @@ import {
 import { useAuth } from "../hooks/use-auth";
 import { useCart } from "../hooks/use-cart";
 import { useToast } from "../hooks/use-toast";
+import { useWishlist } from "../contexts/WishlistContext";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, profile, signOut, loading } = useAuth();
   const { totalItems, isLoaded } = useCart();
+  const { totalItems: wishlistCount } = useWishlist();
   const { toast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
@@ -97,16 +99,26 @@ export default function Navbar() {
 
           {/* Right side - Desktop */}
           <div className="hidden md:flex items-center space-x-4">
-            {/* Cart */}
+            {/* Wishlist + Cart */}
             {!loading && profile?.role === "customer" && (
-              <Link to="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <ShoppingCart className="h-6 w-6 text-gray-700" />
-                {isLoaded && totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                    {totalItems > 99 ? "99+" : totalItems}
-                  </span>
-                )}
-              </Link>
+              <>
+                <Link to="/wishlist" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <Heart className="h-6 w-6 text-gray-700" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                      {wishlistCount > 99 ? "99+" : wishlistCount}
+                    </span>
+                  )}
+                </Link>
+                <Link to="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <ShoppingCart className="h-6 w-6 text-gray-700" />
+                  {isLoaded && totalItems > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                      {totalItems > 99 ? "99+" : totalItems}
+                    </span>
+                  )}
+                </Link>
+              </>
             )}
 
             {/* Auth Section */}
@@ -143,11 +155,18 @@ export default function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                   {!loading && profile?.role === "customer" && (
-                  <DropdownMenuItem asChild>
-                    <Link to="/my-orders" className="w-full text-gray-700">
-                      My Orders
-                    </Link>
-                  </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/wishlist" className="w-full text-gray-700">
+                          My Wishlist
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/my-orders" className="w-full text-gray-700">
+                          My Orders
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
                   )}
                   <DropdownMenuItem
                     onClick={handleSignOut}
@@ -174,16 +193,26 @@ export default function Navbar() {
 
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center space-x-2">
-            {/* Cart button for mobile - only for customers */}
+            {/* Wishlist + Cart buttons for mobile - only for customers */}
             {!loading && profile?.role === "customer" && (
-              <Link to="/cart" className="relative p-2">
-                <ShoppingCart className="h-6 w-6 text-gray-700" />
-                {isLoaded && totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                    {totalItems > 99 ? "99+" : totalItems}
-                  </span>
-                )}
-              </Link>
+              <>
+                <Link to="/wishlist" className="relative p-2">
+                  <Heart className="h-6 w-6 text-gray-700" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                      {wishlistCount > 99 ? "99+" : wishlistCount}
+                    </span>
+                  )}
+                </Link>
+                <Link to="/cart" className="relative p-2">
+                  <ShoppingCart className="h-6 w-6 text-gray-700" />
+                  {isLoaded && totalItems > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                      {totalItems > 99 ? "99+" : totalItems}
+                    </span>
+                  )}
+                </Link>
+              </>
             )}
 
             <button
@@ -239,6 +268,11 @@ export default function Navbar() {
                       <Link to="/profile" className="block">
                         <Button variant="outline" size="sm" className="w-full">
                           Profile
+                        </Button>
+                      </Link>
+                      <Link to="/wishlist" className="block">
+                        <Button variant="outline" size="sm" className="w-full">
+                          My Wishlist
                         </Button>
                       </Link>
                       <Link to="/my-orders" className="block">

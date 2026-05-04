@@ -20,6 +20,7 @@ export default function CartPage() {
   const { user, profile } = useAuth();
   const {
     items,
+    isLoaded,
     updateQuantity,
     removeItem,
     clearCart,
@@ -73,7 +74,6 @@ export default function CartPage() {
       }
     } catch (error) {
       console.error("Error fetching admin phone:", error);
-      setAdminPhone("6281333758971");
     }
   };
 
@@ -328,6 +328,14 @@ export default function CartPage() {
   const handleLoginRedirect = () => {
     navigate("/login", { state: { from: { pathname: "/cart" } } });
   };
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -671,13 +679,15 @@ export default function CartPage() {
                                 <p className="text-sm font-medium text-gray-700">
                                   Scan QR Code:
                                 </p>
-                                <div className="flex justify-center bg-white p-3 rounded">
-                                  <img
-                                    src={method.qris_image_url}
-                                    alt="QRIS"
-                                    className="w-48 h-48 border-2 border-gray-300 rounded"
-                                  />
-                                </div>
+                                {method.qris_image_url && (
+                                  <div className="flex justify-center bg-white p-3 rounded">
+                                    <img
+                                      src={method.qris_image_url}
+                                      alt="QRIS"
+                                      className="w-48 h-48 border-2 border-gray-300 rounded"
+                                    />
+                                  </div>
+                                )}
                                 <div className="p-3 bg-green-50 rounded text-xs text-green-800">
                                   💡 Scan with your mobile banking and send proof via WhatsApp
                                 </div>

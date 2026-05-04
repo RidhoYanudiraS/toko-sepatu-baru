@@ -93,6 +93,12 @@ export function useAuth() {
 
       if (profileError) throw profileError;
 
+      // Re-fetch profile now that the row exists, resolving the race where
+      // onAuthStateChange fires before the INSERT completes.
+      if (authData.session) {
+        await fetchProfile(authData.user.id);
+      }
+
       return { data: authData, error: null as Error | null };
     } catch (error) {
       console.error("Error during sign up:", error);

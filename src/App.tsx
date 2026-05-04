@@ -19,9 +19,12 @@ import CustomerOrdersPage from "./pages/CustomerOrdersPage";
 import FAQPage from "./pages/FAQPage";
 import AboutPage from "./pages/AboutPage";
 import PaymentMethodsManagement from "./pages/PaymentMethodsManagement";
+import WishlistPage from "./pages/WishlistPage";
+import { WishlistProvider } from "./contexts/WishlistContext";
 
 const App = () => {
   return (
+    <WishlistProvider>
     <Router>
       <Routes>
         {/* Public Routes with Navbar */}
@@ -39,6 +42,7 @@ const App = () => {
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/my-orders" element={<CustomerOrdersPage />} />
+                <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/faq" element={<FAQPage />} />
                 <Route path="/about" element={<AboutPage />} />
               </Routes>
@@ -66,6 +70,7 @@ const App = () => {
 
       <Toaster />
     </Router>
+    </WishlistProvider>
   );
 };
 

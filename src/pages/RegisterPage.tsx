@@ -23,6 +23,7 @@ export default function RegisterPage() {
     password: "",
     confirmPassword: "",
     fullName: "",
+    phone: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -73,10 +74,11 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const { error: signUpError } = await signUp(
+      const { data: signUpResult, error: signUpError } = await signUp(
         registerData.email,
         registerData.password,
-        registerData.fullName
+        registerData.fullName,
+        registerData.phone || undefined
       );
 
       if (signUpError) {
@@ -88,10 +90,21 @@ export default function RegisterPage() {
           variant: "destructive",
         });
         return;
+      }
+
+      const hasSession = !!signUpResult?.session;
+
+      if (hasSession) {
+        toast({
+          title: "Registration Successful",
+          description: "Welcome to EliteStep!",
+        });
+        navigate("/", { replace: true });
       } else {
         toast({
           title: "Registration Successful",
-          description: "Your account has been created successfully!",
+          description:
+            "Please check your email to confirm your account before logging in.",
         });
         navigate("/login", { replace: true });
       }
@@ -144,6 +157,21 @@ export default function RegisterPage() {
                   }
                   placeholder="Enter your full name"
                   required
+                />
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone Number <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <Input
+                  type="tel"
+                  value={registerData.phone}
+                  onChange={(e) =>
+                    setRegisterData({ ...registerData, phone: e.target.value })
+                  }
+                  placeholder="Enter your phone number"
                 />
               </div>
 

@@ -13,9 +13,11 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { Input } from "../components/ui/input";
-import { ShoppingCart, Share2, ChevronLeft } from "lucide-react";
+import { ShoppingCart, Share2, ChevronLeft, Heart } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
 import ProductCarousel from "../components/ProductCarousel";
+import ProductReviews from "../components/ProductReviews";
+import { useWishlist } from "../contexts/WishlistContext";
 
 // Animation variants
 const fadeInUp: Variants = {
@@ -58,6 +60,7 @@ const staggerContainer: Variants = {
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { addItem, getItemQuantity } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [colors, setColors] = useState<ProductColor[]>([]);
@@ -489,6 +492,22 @@ export default function ProductDetailPage() {
                     Add to Cart
                   </Button>
                 </motion.div>
+                <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => toggleWishlist(product.id)}
+                    title={isInWishlist(product.id) ? "Remove from wishlist" : "Add to wishlist"}
+                  >
+                    <Heart
+                      className={`h-4 w-4 ${
+                        isInWishlist(product.id)
+                          ? "fill-red-500 text-red-500"
+                          : "text-gray-500"
+                      }`}
+                    />
+                  </Button>
+                </motion.div>
                 <motion.div
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   whileTap={{ scale: 0.9 }}
@@ -510,6 +529,15 @@ export default function ProductDetailPage() {
               )}
             </motion.div>
           </div>
+        </motion.div>
+
+        {/* Reviews */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+        >
+          <ProductReviews productId={product.id} />
         </motion.div>
 
         {/* Related Products Carousel */}
